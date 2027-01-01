@@ -2,7 +2,25 @@
 // Run with `npm run demo:record`; the video lands in e2e/results/<test>/video.webm.
 // It is not part of `npm run test:e2e`.
 import { expect, test } from '@playwright/test';
-import { DEMO, DOCTOR, PASSWORD, reseed, today, tomorrow } from './helpers.js';
+import {
+  formatDisplayDate,
+  formatMonthLabel,
+  formatRange,
+  getReportRanges,
+  monthOf,
+} from '@sweety/shared';
+import {
+  DEMO,
+  DOCTOR,
+  PASSWORD,
+  reseed,
+  SEEDED_DAY,
+  today,
+  tomorrow,
+  UNSEEDED_DAY,
+} from './helpers.js';
+
+const { monthToDate, monthly } = getReportRanges(SEEDED_DAY);
 
 const READ = 2600;
 // Stretches every caption hold so the walkthrough runs about two and a half minutes.
@@ -146,16 +164,16 @@ test('Sweety walkthrough', async ({ page }) => {
 
   // 1:35 reports
   await page.getByRole('link', { name: 'Reports', exact: true }).click();
-  await page.goto('/reports?date=2026-10-15');
+  await page.goto(`/reports?date=${SEEDED_DAY}`);
   await page.getByRole('figure').waitFor();
   await caption(
     page,
-    "The brief's example, 15 Oct 2026: Daily, Month-to-date (1 Oct to 15 Oct) and Monthly (1 Sep to 30 Sep).",
+    `Reports for ${formatDisplayDate(SEEDED_DAY)}: Daily, Month-to-date (${formatRange(monthToDate.from, monthToDate.to)}) and Monthly (${formatRange(monthly.from, monthly.to)}).`,
     4000,
   );
   await caption(
     page,
-    'Highest, lowest, a one-decimal average and the count. September has no data, so it says so.',
+    `Highest, lowest, a one-decimal average and the count. ${formatMonthLabel(monthOf(UNSEEDED_DAY))} has no data, so it says so.`,
     3500,
   );
   await page.getByRole('figure').scrollIntoViewIfNeeded();
@@ -166,7 +184,7 @@ test('Sweety walkthrough', async ({ page }) => {
     3000,
   );
   await page.getByRole('button', { name: 'After lunch' }).click();
-  await page.goto('/reports?date=2026-09-20');
+  await page.goto(`/reports?date=${UNSEEDED_DAY}`);
   await caption(page, 'A date with no readings gets a friendly empty state.', 2600);
 
   // 2:05 history

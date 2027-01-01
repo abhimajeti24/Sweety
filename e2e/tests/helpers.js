@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect } from '@playwright/test';
+import { getReportRanges } from '@sweety/shared';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -19,6 +20,14 @@ function isoInIndia(date) {
 
 export const today = () => isoInIndia(new Date());
 export const tomorrow = () => isoInIndia(new Date(Date.now() + 24 * 60 * 60 * 1000));
+
+/** The 15th of the month before the one `isoDate` is in. */
+const previousMid = (isoDate) => `${getReportRanges(isoDate).monthly.from.slice(0, 8)}15`;
+
+// The seed fills the previous month and this one, so fixed dates would go stale. SEEDED_DAY always
+// has all four readings (the seed is deterministic); UNSEEDED_DAY is a month earlier, with none.
+export const SEEDED_DAY = previousMid(today());
+export const UNSEEDED_DAY = previousMid(SEEDED_DAY);
 
 /** Recreates the demo accounts and readings (the seed is idempotent). */
 export function reseed({ migrate = false } = {}) {
