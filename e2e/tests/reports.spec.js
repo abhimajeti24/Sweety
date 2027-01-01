@@ -1,22 +1,36 @@
 // Reports and History in the browser: the brief's example ranges, one-decimal averages, empty
 // states, the chart and its table view, pagination and the month filter.
 import { expect, test } from '@playwright/test';
-import { DEMO, login } from './helpers.js';
+import {
+  countDaysInclusive,
+  formatDisplayDate,
+  formatMonthLabel,
+  formatRange,
+  getReportRanges,
+  monthOf,
+} from '@sweety/shared';
+import { DEMO, login, SEEDED_DAY, UNSEEDED_DAY } from './helpers.js';
+
+const { monthToDate, monthly } = getReportRanges(SEEDED_DAY);
+const seededMonth = monthOf(SEEDED_DAY);
 
 test.beforeEach(async ({ page }) => {
   await login(page, DEMO);
 });
 
-test("shows the brief's example: 15 Oct 2026", async ({ page }) => {
-  await page.goto('/reports?date=2026-10-15');
+test("shows the brief's example: the three reports for the 15th of a month", async ({ page }) => {
+  await page.goto(`/reports?date=${SEEDED_DAY}`);
   const card = (title) =>
     page.getByRole('article').filter({ has: page.getByRole('heading', { name: title }) });
 
-  await expect(card('Daily')).toContainText('15 Oct 2026');
-  await expect(card('Month-to-date')).toContainText('1 Oct to 15 Oct 2026');
-  await expect(card('Monthly')).toContainText('1 Sep to 30 Sep 2026');
-  await expect(card('Monthly')).toContainText('0 of 120 logged');
-  await expect(card('Monthly')).toContainText('No readings between 1 Sep and 30 Sep 2026.');
+  await expect(card('Daily')).toContainText(formatDisplayDate(SEEDED_DAY));
+  await expect(card('Month-to-date')).toContainText(formatRange(monthToDate.from, monthToDate.to));
+  await expect(card('Monthly')).toContainText(formatRange(monthly.from, monthly.to));
+  const slots = countDaysInclusive(monthly.from, monthly.to) * 4;
+  await expect(card('Monthly')).toContainText(`0 of ${slots} logged`);
+  await expect(card('Monthly')).toContainText(
+    `No readings between ${formatRange(monthly.from, monthly.to, 'and')}.`,
+  );
 
   // Average always with one decimal; the daily card lists its readings with their slots.
   await expect(card('Month-to-date').getByText(/^\d+\.\d$/)).toBeVisible();
@@ -24,10 +38,10 @@ test("shows the brief's example: 15 Oct 2026", async ({ page }) => {
 });
 
 test('shows a friendly empty state for a day with nothing logged', async ({ page }) => {
-  await page.goto('/reports?date=2026-09-20');
+  await page.goto(`/reports?date=${UNSEEDED_DAY}`);
   await expect(
     page.getByText(
-      'Nothing logged on 20 Sep 2026 yet. Add your Morning (fasting) reading to start the day.',
+      `Nothing logged on ${formatDisplayDate(UNSEEDED_DAY)} yet. Add your Morning (fasting) reading to start the day.`,
     ),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add reading' })).toBeVisible();
@@ -36,8 +50,9 @@ test('shows a friendly empty state for a day with nothing logged', async ({ page
 test('draws the month chart with a legend that focuses a slot and a table view', async ({
   page,
 }) => {
-  await page.goto('/reports?date=2026-10-15');
-  await expect(page.getByRole('figure', { name: /readings in October 2026/ })).toBeVisible();
+  await page.goto(`/reports?date=${SEEDED_DAY}`);
+  const figure = page.getByRole('figure', { name: `readings in ${formatMonthLabel(seededMonth)}` });
+  await expect(figure).toBeVisible();
 
   const lunch = page.getByRole('button', { name: 'After lunch' });
   await lunch.click();
@@ -57,7 +72,9 @@ test('pages through History and filters by month', async ({ page }) => {
   await expect(page).toHaveURL(/page=2/);
   await expect(page.getByText(/Page 2 of \d+/)).toBeVisible();
 
-  await page.getByLabel('Month').selectOption({ label: 'October 2026' });
-  await expect(page).toHaveURL(/month=2026-10/);
-  await expect(page.getByText(/^\d{1,2} Oct to \d{1,2} Oct 2026$/)).toBeVisible();
+  await page.getByLabel('Month').selectOption({ label: formatMonthLabel(seededMonth) });
+  await expect(page).toHaveURL(new RegExp(`month=${seededMonth}`));
+  const [, mon, year] = formatDisplayDate(SEEDED_DAY).split(' ');
+  const range = new RegExp(`^\\d{1,2} ${mon} to \\d{1,2} ${mon} ${year}$`);
+  await expect(page.getByText(range)).toBeVisible();
 });

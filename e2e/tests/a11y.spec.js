@@ -1,7 +1,7 @@
 // Accessibility scans with axe (WCAG 2.2 A and AA) on every page and state, at desktop and phone
 // size. Any violation fails the test.
 import { expect, test } from '@playwright/test';
-import { DEMO, DOCTOR, expectNoAxeViolations, login } from './helpers.js';
+import { DEMO, DOCTOR, expectNoAxeViolations, login, SEEDED_DAY } from './helpers.js';
 
 test('login and register, including field errors', async ({ page }) => {
   await page.goto('/login');
@@ -30,7 +30,7 @@ test('patient pages, the reading dialog with errors, and the 404 page', async ({
   await expect(page.getByText(/Page 1 of/)).toBeVisible();
   await expectNoAxeViolations(page);
 
-  await page.goto('/reports?date=2026-10-15');
+  await page.goto(`/reports?date=${SEEDED_DAY}`);
   await page.getByText('Show the readings as a table').click();
   await expectNoAxeViolations(page);
 

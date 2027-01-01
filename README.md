@@ -148,7 +148,7 @@ npx playwright install chromium   # once
 npm run test:e2e                  # builds the client, starts the app on port 4100, runs 27 tests
 ```
 
-They need the `sweety` database from `DATABASE_URL` (they reseed it before and after the run, and remove the accounts they register). Each test drives the real app in Chromium: every rule message in the form and the day filling up, a duplicate the browser did not know about, edit and delete, the reports for 15 Oct 2026 and the chart, History paging, register, log out and log in, one patient kept away from another's reading, the doctor's read-only view, keyboard-only use, no sideways scrolling from 360 px to 1920 px, and an axe scan (WCAG 2.2 AA) of every page and dialog. The rules and the axe scans also run on a phone screen (Pixel 7). CI runs them in a separate job after the unit and API tests.
+They need the `sweety` database from `DATABASE_URL` (they reseed it before and after the run, and remove the accounts they register). Each test drives the real app in Chromium: every rule message in the form and the day filling up, a duplicate the browser did not know about, edit and delete, the reports for the 15th of last month and the chart, History paging, register, log out and log in, one patient kept away from another's reading, the doctor's read-only view, keyboard-only use, no sideways scrolling from 360 px to 1920 px, and an axe scan (WCAG 2.2 AA) of every page and dialog. The rules and the axe scans also run on a phone screen (Pixel 7). CI runs them in a separate job after the unit and API tests.
 
 `npm run demo:record` plays a captioned walkthrough (register, every rule message, edit and delete, reports and the chart, History, the doctor's view) and saves it as a video in `e2e/results/`.
 
