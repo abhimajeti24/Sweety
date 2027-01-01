@@ -2,7 +2,9 @@
 
 [![CI](https://github.com/abhimajeti24/Sweety/actions/workflows/ci.yml/badge.svg)](https://github.com/abhimajeti24/Sweety/actions/workflows/ci.yml)
 
-A blood glucose tracker: log up to four readings a day, one per meal slot, and see daily, month-to-date and monthly reports. Built with Node.js, Express, PostgreSQL and React.
+A blood glucose tracker: log up to four readings a day, one per meal slot, and see daily, month-to-date and monthly reports. Built with Node.js, Express, PostgreSQL and React, to a written brief that set the rules and the exact error messages.
+
+**[Watch the walkthrough](docs/demo/sweety-walkthrough.mp4)** (2 min 14 s, captioned) · [Quick start](#quick-start-with-docker) · [API](#api-reference) · [Screenshots](#screenshots) · [Assumptions](docs/ASSUMPTIONS.md)
 
 ![Today: two of four readings logged](docs/screenshots/04-today-two-logged.png)
 
@@ -166,6 +168,9 @@ The seed is idempotent and builds its data relative to the day it runs, so run i
 
 ## Environment variables
 
+<details>
+<summary>All settings and their defaults</summary>
+
 | Variable                                            | Default                 | Description                                                                           |
 | --------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------- |
 | `NODE_ENV`                                          | `development`           | `production` serves the built client; `test` is set by the test runner                |
@@ -186,6 +191,8 @@ The seed is idempotent and builds its data relative to the day it runs, so run i
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | `sweety`                | Used by the Docker database container                                                 |
 | `VITE_API_BASE_URL`                                 | `/api`                  | Where the client sends API requests                                                   |
 | `VITE_SHOW_DEMO_ACCOUNTS`                           | `true`                  | Lists the demo accounts on the login page; `false` hides them                         |
+
+</details>
 
 The server checks its settings at startup and exits with a clear message if one is missing or invalid.
 
@@ -210,6 +217,9 @@ All endpoints are under `/api`, take and return JSON, and report errors as `{ "e
 | `GET /doctor/patients/:id/reports?date=`        | doctor    | An assigned patient's reports                                   |
 | `GET /doctor/patients/:id/series?month=`        | doctor    | An assigned patient's month of readings                         |
 | `GET /health`                                   | anyone    | `{ status, db, redis }`                                         |
+
+<details>
+<summary>Example requests and responses</summary>
 
 Example: adding a reading for a slot that is already taken.
 
@@ -250,6 +260,8 @@ GET /api/reports?date=2026-10-15
 }
 ```
 
+</details>
+
 ## Project structure
 
 ```
@@ -275,6 +287,9 @@ docs/          screenshots, the full assumptions list and the demo video
 
 ## Screenshots
 
+<details>
+<summary>All 18 screens</summary>
+
 |                                                                                                 |                                                                                                     |
 | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | ![Login](docs/screenshots/01-login.png) Login                                                   | ![Register errors](docs/screenshots/02-register-errors.png) Register with field errors              |
@@ -287,6 +302,8 @@ docs/          screenshots, the full assumptions list and the demo video
 | ![History](docs/screenshots/15-history.png) History with pagination                             | ![Doctor patients](docs/screenshots/16a-doctor-patients.png) Doctor: patient list                   |
 | ![Doctor report](docs/screenshots/16b-doctor-patient-report.png) Doctor: a patient's reports    | ![Mobile](docs/screenshots/17-today-mobile.png) Today on a phone (390 px)                           |
 
+</details>
+
 Screen recording (2 min 14 s, captioned): [docs/demo/sweety-walkthrough.mp4](docs/demo/sweety-walkthrough.mp4). It registers a new user, shows every validation message, edits and deletes, walks the reports for 15 Oct 2026 and the chart, pages History, and ends on the doctor view. `npm run demo:record` records it again.
 
 ## Notes
@@ -294,6 +311,9 @@ Screen recording (2 min 14 s, captioned): [docs/demo/sweety-walkthrough.mp4](doc
 ### Assumptions
 
 The short version; [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md) has the full list, including API and report details.
+
+<details>
+<summary>The 16 decisions, in short</summary>
 
 1. **PostgreSQL only.** The title says "MERN + PostgreSQL", but the body asks for a PostgreSQL database, so I used PostgreSQL in place of MongoDB with the rest of the MERN-style stack (React, Express, Node).
 2. **Daily limit vs one reading per slot.** With four slots and one reading per slot, a day can never exceed four readings, so the rules overlap. Both messages stay reachable because the server checks them in a fixed order: a full day gets "You can add only 4 readings per day.", otherwise a taken slot gets the duplicate message. The Today page keeps "Add reading" visible on a full day so the limit can be hit from the UI.
@@ -311,6 +331,8 @@ The short version; [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md) has the full list,
 14. **Redis is optional.** Without it the cache is off and the reminder job is not scheduled; `npm run job:reminders` runs one pass by hand. The job only writes log lines.
 15. **Requests:** writes must be JSON (415 otherwise), bodies are capped at 10 kb, and login allows 10 failed attempts per 15 minutes per IP.
 16. **Node.js 22** is recommended; Node 20 reached end of life in April 2026.
+
+</details>
 
 ### What I would improve with more time
 

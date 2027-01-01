@@ -12,7 +12,7 @@ web
 
 - **Patients managing blood glucose**, most often on a phone, opening the app up to four times a day right after a finger-prick check (before breakfast, then after each meal). They want to log one number fast and see what is still missing today.
 - **Doctors** (read-only) who look at the reports of patients assigned to them.
-- **Reviewers** at Kenpath evaluating this as a hiring assignment: they judge working features, correct validation, clear error messages and readable code. A simple UI is acceptable; a clear one is better.
+- **Reviewers** reading the code: they judge working features, correct validation, clear error messages and readable code. A simple UI is acceptable; a clear one is better.
 
 ## Product Purpose
 
